@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaAITech — Deepanshu</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#000;color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden;}
+
+#hero-canvas{
+  position:absolute;top:0;left:0;
+  width:100%;height:100vh;
+  z-index:1;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 5vw;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(100,100,255,0.15);
+}
+.logo{
+  font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;
+  background:linear-gradient(90deg,#818cf8,#22d3ee);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+nav ul{list-style:none;display:flex;gap:24px;}
+nav ul a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:13px;transition:color 0.2s;}
+nav ul a:hover{color:#818cf8;}
+.nav-cta{
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  color:#fff;border:none;padding:8px 18px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;
+}
+
+/* HERO */
+#hero{
+  position:relative;height:100vh;
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-left{
+  position:relative;z-index:10;
+  padding:0 5vw;
+  max-width:550px;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(99,102,241,0.4);
+  background:rgba(99,102,241,0.08);
+  padding:5px 14px;border-radius:100px;
+  font-size:11px;color:#a5b4fc;margin-bottom:20px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(24px,4vw,58px);
+  font-weight:900;line-height:1.1;margin-bottom:6px;
+}
+h1 .grd{
+  background:linear-gradient(135deg,#818cf8,#22d3ee);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.role{
+  font-size:clamp(13px,1.5vw,18px);
+  color:rgba(255,255,255,0.4);
+  font-weight:400;margin-bottom:16px;letter-spacing:2px;
+  text-transform:uppercase;font-family:'Inter',sans-serif;
+}
+.desc{
+  color:rgba(255,255,255,0.5);
+  font-size:clamp(13px,1.2vw,15px);
+  line-height:1.7;margin-bottom:28px;
+}
+.btns{display:flex;gap:12px;flex-wrap:wrap;}
+.b1{
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  color:#fff;padding:12px 26px;border-radius:10px;
+  font-size:14px;font-weight:600;text-decoration:none;
+  box-shadow:0 0 30px rgba(99,102,241,0.5);
+  transition:box-shadow 0.3s,transform 0.2s;
+}
+.b1:hover{box-shadow:0 0 60px rgba(99,102,241,0.8);transform:translateY(-2px);}
+.b2{
+  border:1px solid rgba(255,255,255,0.15);
+  color:#fff;padding:12px 26px;border-radius:10px;
+  font-size:14px;font-weight:500;text-decoration:none;
+  transition:border-color 0.2s,background 0.2s;
+}
+.b2:hover{border-color:#818cf8;background:rgba(99,102,241,0.1);}
+
+.stats{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap;}
+.st-n{
+  font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,#818cf8,#22d3ee);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.st-l{color:rgba(255,255,255,0.35);font-size:11px;margin-top:3px;}
+
+/* Scroll hint */
+.scroll-hint{
+  position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+  z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,0.3);font-size:11px;
+}
+.scroll-arrow{
+  width:20px;height:30px;border:1px solid rgba(255,255,255,0.2);
+  border-radius:10px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;
+}
+.scroll-dot{
+  width:3px;height:6px;background:#818cf8;border-radius:2px;
+  animation:scrollDown 1.5s infinite;
+}
+@keyframes scrollDown{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
+
+/* SECTIONS */
+.section{padding:80px 5vw;position:relative;z-index:50;}
+.section-inner{max-width:1100px;margin:0 auto;}
+.s-dark{background:rgba(5,5,20,0.95);}
+.s-mid{background:rgba(8,8,25,0.98);}
+.sec-tag{font-size:11px;font-weight:700;letter-spacing:3px;color:#818cf8;text-transform:uppercase;margin-bottom:10px;}
+.sec-h{font-family:'Orbitron',sans-serif;font-size:clamp(20px,3vw,36px);font-weight:900;margin-bottom:10px;}
+.sec-p{color:rgba(255,255,255,0.4);font-size:14px;line-height:1.7;max-width:480px;}
+.bar{width:44px;height:3px;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:2px;margin:14px 0;}
+
+/* SERVICE CARDS with 3D hover */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:36px;}
+.sc{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(99,102,241,0.12);
+  border-radius:14px;padding:22px;
+  transition:all 0.3s;
+  transform-style:preserve-3d;perspective:600px;
+  cursor:default;position:relative;overflow:hidden;
+}
+.sc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,#6366f1,transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.sc:hover{
+  transform:translateY(-10px) rotateX(5deg) rotateY(-3deg);
+  border-color:rgba(99,102,241,0.4);
+  box-shadow:0 30px 60px rgba(0,0,0,0.5),0 0 40px rgba(99,102,241,0.1);
+}
+.sc:hover::before{opacity:1;}
+.sc-icon{font-size:30px;margin-bottom:12px;}
+.sc-t{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;}
+.sc-d{color:rgba(255,255,255,0.4);font-size:12px;line-height:1.6;margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:#a5b4fc;}
+
+/* 3D PROJECT CARDS */
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:36px;}
+.pc{
+  border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.02);
+  transition:transform 0.4s,box-shadow 0.4s;
+  transform-style:preserve-3d;
+}
+.pc:hover{transform:translateY(-12px) rotateX(4deg);box-shadow:0 40px 80px rgba(0,0,0,0.6);}
+.pt{height:150px;display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;}
+.pt1{background:linear-gradient(135deg,#1e1b4b,#3730a3);}
+.pt2{background:linear-gradient(135deg,#0c4a6e,#0284c7);}
+.pt3{background:linear-gradient(135deg,#14532d,#16a34a);}
+.pt-glow{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,0.08),transparent 70%);}
+.pb{padding:18px;}
+.pt-t{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;margin-bottom:6px;}
+.pt-d{color:rgba(255,255,255,0.4);font-size:12px;line-height:1.5;margin-bottom:12px;}
+.ptags{display:flex;gap:5px;flex-wrap:wrap;}
+.ptag{font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(34,211,238,0.07);border:1px solid rgba(34,211,238,0.2);color:#22d3ee;}
+
+/* PRICING */
+.prg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:36px;}
+.prc{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:16px;padding:26px;
+  position:relative;transition:transform 0.3s,box-shadow 0.3s;
+}
+.prc:hover{transform:translateY(-6px);}
+.prc.hot{border-color:rgba(99,102,241,0.5);box-shadow:0 0 50px rgba(99,102,241,0.12);}
+.hb{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(90deg,#6366f1,#22d3ee);
+  font-size:9px;font-weight:800;letter-spacing:1px;
+  padding:3px 12px;border-radius:100px;color:#fff;white-space:nowrap;
+}
+.pr-pl{font-size:10px;color:rgba(255,255,255,0.35);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.pr-am{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;margin-bottom:4px;}
+.pr-am small{font-size:12px;font-weight:400;color:rgba(255,255,255,0.35);font-family:'Inter',sans-serif;}
+.pr-ds{color:rgba(255,255,255,0.35);font-size:11px;margin-bottom:16px;}
+.pr-li{list-style:none;margin-bottom:20px;display:flex;flex-direction:column;gap:7px;}
+.pr-li li{font-size:12px;color:rgba(255,255,255,0.5);display:flex;gap:7px;}
+.pr-li li::before{content:'✓';color:#818cf8;font-weight:700;flex-shrink:0;}
+.pr-btn{
+  display:block;text-align:center;padding:10px;border-radius:8px;
+  font-size:12px;font-weight:600;text-decoration:none;
+  transition:all 0.2s;cursor:pointer;border:none;width:100%;font-family:'Inter',sans-serif;
+}
+.pr-btn.s{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 4px 20px rgba(99,102,241,0.3);}
+.pr-btn.g{background:transparent;border:1px solid rgba(255,255,255,0.1);color:#fff;}
+.pr-btn.g:hover{border-color:#818cf8;background:rgba(99,102,241,0.1);}
+
+/* CONTACT */
+.cbox{
+  max-width:560px;margin:36px auto 0;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:20px;padding:36px 28px;text-align:center;
+}
+.cbox h3{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;margin-bottom:6px;}
+.cbox p{color:rgba(255,255,255,0.35);font-size:12px;margin-bottom:22px;}
+.cls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.cl{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(99,102,241,0.08);
+  border:1px solid rgba(99,102,241,0.18);
+  color:#fff;text-decoration:none;
+  padding:9px 16px;border-radius:9px;
+  font-size:12px;font-weight:500;transition:all 0.2s;
+}
+.cl:hover{background:rgba(99,102,241,0.22);transform:translateY(-2px);}
+
+footer{
+  background:rgba(0,0,0,0.9);
+  border-top:1px solid rgba(255,255,255,0.05);
+  padding:18px 5vw;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  position:relative;z-index:50;
+}
+footer p{color:rgba(255,255,255,0.25);font-size:11px;}
+
+@media(max-width:768px){
+  nav ul{display:none;}
+  #hero{flex-direction:column;justify-content:center;}
+  .hero-left{padding:0 16px;max-width:100%;}
+  h1{font-size:clamp(22px,7vw,36px);}
+  .sg,.pg,.prg{grid-template-columns:1fr;}
+  .section{padding:56px 16px;}
+  .cbox{padding:24px 14px;}
+  .cls{flex-direction:column;}
+  footer{flex-direction:column;text-align:center;}
+  .stats{gap:16px;}
+}
+
+/* ===== DEMO OVERLAY SYSTEM ===== */
+.demo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  animation: demoFadeIn 0.3s ease;
+}
+.demo-overlay.active { display: flex; }
+@keyframes demoFadeIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
+
+.demo-topbar {
+  background: rgba(10,10,30,0.98);
+  border-bottom: 1px solid rgba(99,102,241,0.3);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 999999;
+  width: 100%;
+}
+.demo-topbar-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #818cf8;
+}
+.demo-close-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fff;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.demo-close-btn:hover { background: rgba(220,50,50,0.5); }
+
+.demo-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Demo button on project cards */
+.demo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  background: linear-gradient(135deg,#6366f1,#8b5cf6);
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: box-shadow 0.2s, transform 0.2s;
+  width: 100%;
+}
+.demo-btn:hover { box-shadow: 0 0 24px rgba(99,102,241,0.7); transform: translateY(-1px); }
+
+</style>
+</head>
+<body>
+
+<canvas id="hero-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Nova<span style="color:#22d3ee;-webkit-text-fill-color:#22d3ee">AI</span>Tech</div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hire Me</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="chip"><span class="dot"></span> Available for Projects</div>
+    <h1><span class="grd">Deepanshu</span></h1>
+    <div class="role">AI & Web Developer · NovaAITech</div>
+    <p class="desc">Building intelligent AI agents and modern web apps that help businesses grow. Hindi & English support.</p>
+    <div class="btns">
+      <a href="#projects" class="b1">🚀 See My Work</a>
+      <a href="#contact" class="b2">Let's Talk →</a>
+    </div>
+    <div class="stats">
+      <div><div class="st-n">10+</div><div class="st-l">Projects Done</div></div>
+      <div><div class="st-n">24/7</div><div class="st-l">AI Bots</div></div>
+      <div><div class="st-n">100%</div><div class="st-l">Satisfaction</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-arrow"><div class="scroll-dot"></div></div>
+    Scroll
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="section s-dark">
+  <div class="section-inner">
+    <div class="sec-tag">What I Do</div>
+    <div class="sec-h">Services</div>
+    <div class="bar"></div>
+    <p class="sec-p">From AI chatbots to full-stack web apps — I build things that actually work.</p>
+    <div class="sg">
+      <div class="sc"><div class="sc-icon">🤖</div><div class="sc-t">AI Chatbot Dev</div><div class="sc-d">Custom agents for support, leads, bookings — 24/7 Hindi & English.</div><div class="tags"><span class="tag">Claude API</span><span class="tag">GPT-4</span><span class="tag">WhatsApp</span></div></div>
+      <div class="sc"><div class="sc-icon">🌐</div><div class="sc-t">Web Development</div><div class="sc-d">Fast, modern websites — landing pages, portfolios, dashboards.</div><div class="tags"><span class="tag">React</span><span class="tag">HTML/CSS</span><span class="tag">SEO</span></div></div>
+      <div class="sc"><div class="sc-icon">⚡</div><div class="sc-t">AI Web Apps</div><div class="sc-d">Full-stack apps with AI built-in — smart search, content gen, automation.</div><div class="tags"><span class="tag">Full Stack</span><span class="tag">API</span><span class="tag">Database</span></div></div>
+      <div class="sc"><div class="sc-icon">📊</div><div class="sc-t">Automation</div><div class="sc-d">Automate tasks — emails, social media, data entry. Save hours weekly.</div><div class="tags"><span class="tag">Zapier</span><span class="tag">n8n</span><span class="tag">Workflow</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="section s-mid">
+  <div class="section-inner">
+    <div class="sec-tag">Portfolio</div>
+    <div class="sec-h">Projects</div>
+    <div class="bar"></div>
+    <p class="sec-p">Real solutions for real businesses.</p>
+    <div class="pg">
+      <div class="pc"><div class="pt pt1"><div class="pt-glow"></div>🤖</div><div class="pb"><div class="pt-t">Restaurant AI Bot</div><div class="pt-d">24/7 chatbot for menu, reservations & orders.</div><div class="ptags"><span class="ptag">Claude API</span><span class="ptag">React</span><span class="ptag">Node.js</span></div><button class="demo-btn" onclick="openDemo('restaurant')">🚀 Live Demo dekho →</button></div></div>
+      <div class="pc"><div class="pt pt2"><div class="pt-glow"></div>🌐</div><div class="pb"><div class="pt-t">Business Portfolio</div><div class="pt-d">Modern animated site for a digital agency.</div><div class="ptags"><span class="ptag">HTML/CSS</span><span class="ptag">JS</span><span class="ptag">Vercel</span></div><button class="demo-btn" onclick="openDemo('business')">🚀 Live Demo dekho →</button></div></div>
+      <div class="pc"><div class="pt pt3"><div class="pt-glow"></div>⚡</div><div class="pb"><div class="pt-t">AI Lead Gen Tool</div><div class="pt-d">Qualifies leads with AI — saves 10+ hrs/week.</div><div class="ptags"><span class="ptag">AI API</span><span class="ptag">React</span><span class="ptag">Supabase</span></div><button class="demo-btn" onclick="openDemo('leadgen')">🚀 Live Demo dekho →</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="section s-dark">
+  <div class="section-inner">
+    <div class="sec-tag">Investment</div>
+    <div class="sec-h">Pricing</div>
+    <div class="bar"></div>
+    <p class="sec-p">No hidden charges. Pay once, own it forever.</p>
+    <div class="prg">
+      <div class="prc"><div class="pr-pl">Starter</div><div class="pr-am">₹2,999 <small>/project</small></div><div class="pr-ds">Small businesses</div><ul class="pr-li"><li>Landing Page</li><li>Mobile Responsive</li><li>Contact Form</li><li>3 Revisions</li><li>3 Day Delivery</li></ul><button class="pr-btn g" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button></div>
+      <div class="prc hot"><div class="hb">⭐ MOST POPULAR</div><div class="pr-pl">Pro</div><div class="pr-am">₹7,999 <small>/project</small></div><div class="pr-ds">AI + Website combo</div><ul class="pr-li"><li>Full Website (5 pages)</li><li>AI Chatbot</li><li>Hindi + English</li><li>WhatsApp Integration</li><li>1 Month Support</li></ul><button class="pr-btn s" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hire Me Now</button></div>
+      <div class="prc"><div class="pr-pl">Custom</div><div class="pr-am">₹15k+ <small>/project</small></div><div class="pr-ds">Enterprise apps</div><ul class="pr-li"><li>Full Stack App</li><li>Advanced AI</li><li>Database & Backend</li><li>Admin Dashboard</li><li>3 Months Support</li></ul><button class="pr-btn g" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let's Talk</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section s-mid">
+  <div class="section-inner" style="text-align:center">
+    <div class="sec-tag">Get In Touch</div>
+    <div class="sec-h">Let's Work Together</div>
+    <div class="bar" style="margin:14px auto"></div>
+    <p class="sec-p" style="margin:0 auto">First consultation is FREE. Tell me your idea!</p>
+    <div class="cbox">
+      <div style="font-size:40px;margin-bottom:10px">👋</div>
+      <h3>Deepanshu · NovaAITech</h3>
+      <p>AI & Web Developer · Available Now</p>
+      <div class="cls">
+        <a href="https://wa.me/918595668649" class="cl">📱 WhatsApp</a>
+        <a href="mailto:deepanshu2762008@gmail.com" class="cl">✉️ Email</a>
+        <a href="https://www.instagram.com/novaaitech" class="cl">📸 Instagram</a>
+        <a href="https://www.linkedin.com/in/novaaiteck-i-build-with-ai-and-i-build-ai-aa201b3b5" class="cl">💼 LinkedIn</a>
+      </div>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.3);font-size:11px">
+        ⚡ Replies within <span style="color:#818cf8;font-weight:600">1 hour</span> on WhatsApp
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">Nova<span style="color:#22d3ee;-webkit-text-fill-color:#22d3ee">AI</span>Tech</div>
+  <p>© 2025 NovaAITech by Deepanshu</p>
+  <p style="color:#818cf8">Built with ❤️ & AI</p>
+</footer>
+
+<script>
+// ===== TRUE 3D SCENE =====
+const canvas = document.getElementById('hero-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 0, 22);
+
+// LIGHTS
+const ambLight = new THREE.AmbientLight(0x111133, 1);
+scene.add(ambLight);
+
+const light1 = new THREE.PointLight(0x6366f1, 8, 60);
+light1.position.set(10, 10, 10);
+scene.add(light1);
+
+const light2 = new THREE.PointLight(0x22d3ee, 6, 60);
+light2.position.set(-10, -5, 8);
+scene.add(light2);
+
+const light3 = new THREE.PointLight(0xa78bfa, 4, 40);
+light3.position.set(0, 15, 5);
+scene.add(light3);
+
+// ===== 3D GLOBE (right side) =====
+const globeGeo = new THREE.SphereGeometry(7, 32, 32);
+const globeMat = new THREE.MeshPhongMaterial({
+  color: 0x0a0a2e,
+  emissive: 0x0d0d40,
+  specular: 0x6366f1,
+  shininess: 80,
+  transparent: true,
+  opacity: 0.9,
+});
+const globe = new THREE.Mesh(globeGeo, globeMat);
+globe.position.set(10, 0, -2);
+scene.add(globe);
+
+// Globe wireframe overlay
+const wireGeo = new THREE.SphereGeometry(7.05, 18, 18);
+const wireMat = new THREE.MeshBasicMaterial({
+  color: 0x6366f1, wireframe: true,
+  transparent: true, opacity: 0.18
+});
+const wireGlobe = new THREE.Mesh(wireGeo, wireMat);
+wireGlobe.position.copy(globe.position);
+scene.add(wireGlobe);
+
+// Globe glow ring
+const ringGeo = new THREE.TorusGeometry(8, 0.08, 8, 80);
+const ringMat = new THREE.MeshBasicMaterial({color:0x22d3ee, transparent:true, opacity:0.5});
+const ring1 = new THREE.Mesh(ringGeo, ringMat);
+ring1.position.copy(globe.position);
+ring1.rotation.x = Math.PI/2;
+scene.add(ring1);
+
+const ring2Mat = new THREE.MeshBasicMaterial({color:0x818cf8, transparent:true, opacity:0.3});
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.05, 8, 80), ring2Mat);
+ring2.position.copy(globe.position);
+ring2.rotation.x = Math.PI/3;
+ring2.rotation.y = Math.PI/6;
+scene.add(ring2);
+
+// Orbiting sphere around globe
+const orbitDot = new THREE.Mesh(
+  new THREE.SphereGeometry(0.35, 12, 12),
+  new THREE.MeshPhongMaterial({color:0x22d3ee, emissive:0x22d3ee, emissiveIntensity:1})
+);
+scene.add(orbitDot);
+
+const orbitDot2 = new THREE.Mesh(
+  new THREE.SphereGeometry(0.25, 12, 12),
+  new THREE.MeshPhongMaterial({color:0xa78bfa, emissive:0xa78bfa, emissiveIntensity:1})
+);
+scene.add(orbitDot2);
+
+// ===== FLOATING 3D SHAPES =====
+function makeMesh(geo, col, x, y, z) {
+  const m = new THREE.MeshPhongMaterial({
+    color:col, transparent:true, opacity:0.75,
+    specular:0xffffff, shininess:60
+  });
+  const mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+const ico1 = makeMesh(new THREE.IcosahedronGeometry(1.2,0), 0x818cf8, -12, 6, 0);
+const ico2 = makeMesh(new THREE.IcosahedronGeometry(0.8,0), 0x22d3ee, -8, -5, 2);
+const oct1 = makeMesh(new THREE.OctahedronGeometry(1.0,0), 0xa78bfa, -15, -3, -3);
+const tetra = makeMesh(new THREE.TetrahedronGeometry(0.9,0), 0x6366f1, -6, 7, -2);
+const box1 = makeMesh(new THREE.BoxGeometry(1,1,1), 0x22d3ee, 2, -8, 4);
+
+// ===== PARTICLES (stars) =====
+const pGeo = new THREE.BufferGeometry();
+const pCount = 1500;
+const pPos = new Float32Array(pCount*3);
+const pCol = new Float32Array(pCount*3);
+for(let i=0;i<pCount;i++){
+  pPos[i*3]=(Math.random()-0.5)*100;
+  pPos[i*3+1]=(Math.random()-0.5)*100;
+  pPos[i*3+2]=(Math.random()-0.5)*80-20;
+  const c=Math.random();
+  if(c<0.5){pCol[i*3]=0.5;pCol[i*3+1]=0.5;pCol[i*3+2]=1;}
+  else if(c<0.8){pCol[i*3]=0.13;pCol[i*3+1]=0.83;pCol[i*3+2]=0.93;}
+  else{pCol[i*3]=0.67;pCol[i*3+1]=0.55;pCol[i*3+2]=1;}
+}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const pMat = new THREE.PointsMaterial({size:0.12,vertexColors:true,transparent:true,opacity:0.7});
+scene.add(new THREE.Points(pGeo,pMat));
+
+// ===== MOUSE =====
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=(e.clientX/window.innerWidth-0.5)*2;
+  my=(e.clientY/window.innerHeight-0.5)*2;
+});
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// ===== ANIMATE =====
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t+=0.008;
+
+  // Globe rotate
+  globe.rotation.y = t*0.3;
+  wireGlobe.rotation.y = t*0.25;
+
+  // Rings rotate
+  ring1.rotation.z = t*0.4;
+  ring2.rotation.z = -t*0.3;
+  ring2.rotation.x = Math.PI/3 + Math.sin(t)*0.1;
+
+  // Orbiting dots
+  orbitDot.position.set(
+    globe.position.x + Math.cos(t*1.2)*9,
+    globe.position.y + Math.sin(t*0.7)*3,
+    globe.position.z + Math.sin(t*1.2)*9
+  );
+  orbitDot2.position.set(
+    globe.position.x + Math.cos(t*0.8+2)*10,
+    globe.position.y + Math.sin(t*1.1+1)*4,
+    globe.position.z + Math.sin(t*0.8+2)*10
+  );
+
+  // Floating shapes
+  ico1.rotation.x=t*0.5; ico1.rotation.y=t*0.3;
+  ico1.position.y=6+Math.sin(t*0.7)*0.8;
+  ico2.rotation.x=t*0.4; ico2.rotation.z=t*0.5;
+  ico2.position.y=-5+Math.sin(t*0.9+1)*0.6;
+  oct1.rotation.y=t*0.6; oct1.rotation.x=t*0.3;
+  oct1.position.y=-3+Math.sin(t*0.5+2)*0.7;
+  tetra.rotation.x=t*0.7; tetra.rotation.z=t*0.4;
+  tetra.position.y=7+Math.sin(t*0.6+3)*0.5;
+  box1.rotation.x=t*0.4; box1.rotation.y=t*0.5;
+  box1.position.y=-8+Math.sin(t*0.8)*0.6;
+
+  // Camera mouse parallax
+  camera.position.x+=(mx*3-camera.position.x)*0.03;
+  camera.position.y+=(-my*2-camera.position.y)*0.03;
+  camera.lookAt(0,0,0);
+
+  // Animate lights
+  light1.position.x=Math.sin(t*0.5)*15;
+  light1.position.y=Math.cos(t*0.3)*10;
+  light2.position.x=Math.cos(t*0.4)*12;
+  light2.position.y=Math.sin(t*0.6)*8;
+
+  renderer.render(scene,camera);
+}
+animate();
+</script>
+
+<div class="demo-overlay" id="demo-restaurant">
+  <div class="demo-topbar">
+    <div class="demo-topbar-title">🤖 Restaurant AI Bot — Live Demo</div>
+    <button class="demo-close-btn" onclick="closeDemo()">✕</button>
+  </div>
+  <style>
+    /* Restaurant Demo Styles */
+    #demo-restaurant .demo-content body { display:flex; flex-direction:column; }
+    
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0f0f0f;font-family:'Inter',sans-serif;color:#fff;min-height:100vh;display:flex;flex-direction:column;}
+
+/* Header */
+.header{
+  background:linear-gradient(135deg,#1a0a00,#2d1200);
+  padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,120,0,0.2);
+}
+.restaurant-name{font-size:20px;font-weight:700;color:#ff8c00;}
+.restaurant-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:#22c55e;}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* Quick actions */
+.quick-btns{
+  display:flex;gap:8px;padding:12px 16px;
+  overflow-x:auto;background:#161616;
+  border-bottom:1px solid #222;
+  scrollbar-width:none;
+}
+.quick-btns::-webkit-scrollbar{display:none;}
+.qb{
+  white-space:nowrap;padding:7px 14px;
+  border-radius:100px;border:1px solid rgba(255,140,0,0.3);
+  background:rgba(255,140,0,0.08);color:#ff8c00;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all 0.2s;flex-shrink:0;
+}
+.qb:hover{background:rgba(255,140,0,0.2);}
+
+/* Chat */
+#chat{
+  flex:1;overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+  max-height:calc(100vh - 200px);
+}
+.msg{display:flex;gap:10px;animation:fadeUp 0.3s ease;}
+.msg.user{flex-direction:row-reverse;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.avatar.bot{background:linear-gradient(135deg,#ff8c00,#ff4500);}
+.avatar.user{background:linear-gradient(135deg,#6366f1,#8b5cf6);}
+
+.bubble{
+  max-width:78%;padding:11px 14px;border-radius:14px;
+  font-size:13.5px;line-height:1.6;
+}
+.bubble.bot{
+  background:#1e1e1e;border:1px solid #2a2a2a;
+  border-radius:4px 14px 14px 14px;
+}
+.bubble.user{
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  border-radius:14px 4px 14px 14px;
+}
+
+.typing{display:flex;gap:4px;padding:4px 0;align-items:center;}
+.typing span{width:7px;height:7px;border-radius:50%;background:#ff8c00;animation:bounce 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:0.4}40%{transform:translateY(-5px);opacity:1}}
+
+/* Menu card */
+.menu-card{
+  background:#252525;border:1px solid #333;border-radius:12px;
+  padding:12px;margin-top:8px;
+}
+.menu-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #2a2a2a;font-size:13px;
+}
+.menu-item:last-child{border:none;}
+.item-name{font-weight:500;}
+.item-price{color:#ff8c00;font-weight:600;}
+.item-desc{color:rgba(255,255,255,0.4);font-size:11px;margin-top:2px;}
+
+/* Input */
+.input-area{
+  padding:12px 16px;
+  background:#161616;
+  border-top:1px solid #222;
+  display:flex;gap:10px;align-items:center;
+}
+#msg-input{
+  flex:1;background:#252525;border:1px solid #333;
+  border-radius:12px;padding:10px 14px;color:#fff;
+  font-size:13px;outline:none;font-family:'Inter',sans-serif;
+  transition:border-color 0.2s;
+}
+#msg-input:focus{border-color:#ff8c00;}
+#msg-input::placeholder{color:rgba(255,255,255,0.25);}
+#send-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,#ff8c00,#ff4500);
+  border:none;cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.2s,opacity 0.2s;flex-shrink:0;
+}
+#send-btn:hover{transform:scale(1.05);}
+#send-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* Badge */
+.badge{
+  position:fixed;bottom:80px;right:16px;
+  background:#ff8c00;color:#000;font-size:10px;font-weight:700;
+  padding:4px 10px;border-radius:100px;
+}
+
+  </style>
+  <div class="demo-content">
+    
+
+<div class="header">
+  <div>
+    <div class="restaurant-name">🍛 SpiceBite Restaurant</div>
+    <div class="restaurant-sub">Indian Cuisine · New Delhi</div>
+  </div>
+  <div class="status"><span class="dot"></span> AI Assistant Online</div>
+</div>
+
+<div class="quick-btns">
+  <button class="qb" onclick="quickSend('Show me the menu')">🍽️ Menu</button>
+  <button class="qb" onclick="quickSend('I want to book a table')">📅 Reservation</button>
+  <button class="qb" onclick="quickSend('What are your timings?')">⏰ Timings</button>
+  <button class="qb" onclick="quickSend('Is home delivery available?')">🛵 Delivery</button>
+  <button class="qb" onclick="quickSend('What is the special dish?')">⭐ Specials</button>
+  <button class="qb" onclick="quickSend('Where are you located?')">📍 Location</button>
+</div>
+
+<div id="chat"></div>
+
+<div class="input-area">
+  <input id="msg-input" placeholder="Ask anything in Hindi or English..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+  <button id="send-btn" onclick="sendMsg()">➤</button>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('msg-input');
+const sendBtn = document.getElementById('send-btn');
+
+const SYSTEM = `You are a friendly AI assistant for SpiceBite Restaurant. Reply in the same language as the user — Hindi, English, or Hinglish. Keep responses short and helpful. Use emojis.
+
+RESTAURANT INFO:
+- Name: SpiceBite Restaurant
+- Location: Connaught Place, New Delhi
+- Timings: 11 AM to 11 PM Daily
+- Phone: +91 98765 43210
+- Parking: Available
+
+MENU (Popular Items):
+- Butter Chicken - Rs 320
+- Dal Makhani - Rs 220
+- Paneer Tikka - Rs 280
+- Chicken Biryani - Rs 350
+- Veg Biryani - Rs 280
+- Garlic Naan - Rs 60
+- Sweet/Salted Lassi - Rs 80
+- Gulab Jamun - Rs 120
+- Chole Bhature - Rs 180
+- Tandoori Chicken - Rs 380
+
+DELIVERY: Available via Zomato & Swiggy, 30-45 min delivery time
+TABLE BOOKING: Call +91 98765 43210 or book online
+SPECIAL: Chef Special — Raan-e-Awadh Rs 850 (Pre-order required)
+OFFERS: 10% off on orders above Rs 1000, Free dessert on birthday`;
+
+const history = [];
+
+function addMsg(role, text, isHTML=false) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role==='bot' ? '🍛' : '👤';
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+  if(isHTML) bubble.innerHTML = text;
+  else bubble.textContent = text;
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing';
+  div.innerHTML = `<div class="avatar bot">🍛</div><div class="bubble bot"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if(t) t.remove();
+}
+
+async function sendMsg() {
+  const text = input.value.trim();
+  if(!text || sendBtn.disabled) return;
+  input.value = '';
+  sendBtn.disabled = true;
+  addMsg('user', text);
+  history.push({role:'user', content:text});
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:500,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, thoda problem aa gaya. Dobara try karo!';
+    removeTyping();
+    addMsg('bot', reply);
+    history.push({role:'assistant', content:reply});
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', '⚠️ Network error. Please retry!');
+  }
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+function quickSend(text) {
+  input.value = text;
+  sendMsg();
+}
+
+// Welcome message
+setTimeout(()=>{
+  addMsg('bot', `Welcome to SpiceBite Restaurant! 🍛🙏\n\nI'm your AI assistant. Ask me anything:\n• 🍽️ Menu & prices\n• 📅 Table booking\n• 🛵 Home delivery\n• ⏰ Timings & location\n\nYou can also chat in Hindi! How can I help you?`);
+}, 500);
+</script>
+<!-- Hinglish Chat Button -->
+<div style="position:fixed;bottom:24px;right:24px;z-index:9999;">
+  <a href="https://wa.me/918595668649?text=Hi%20Deepanshu!%20I%20want%20an%20AI%20chatbot%20like%20this%20for%20my%20business!"
+     target="_blank"
+     style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;text-decoration:none;padding:11px 16px;border-radius:50px;font-size:12px;font-weight:700;box-shadow:0 4px 20px rgba(99,102,241,0.5);">
+    🤖 Want this for your business?
+  </a>
+</div>
+
+  </div>
+  <script>
+    (function() {
+      
+const chat = document.getElementById('chat');
+const input = document.getElementById('msg-input');
+const sendBtn = document.getElementById('send-btn');
+
+const SYSTEM = `You are a friendly AI assistant for SpiceBite Restaurant. Reply in the same language as the user — Hindi, English, or Hinglish. Keep responses short and helpful. Use emojis.
+
+RESTAURANT INFO:
+- Name: SpiceBite Restaurant
+- Location: Connaught Place, New Delhi
+- Timings: 11 AM to 11 PM Daily
+- Phone: +91 98765 43210
+- Parking: Available
+
+MENU (Popular Items):
+- Butter Chicken - Rs 320
+- Dal Makhani - Rs 220
+- Paneer Tikka - Rs 280
+- Chicken Biryani - Rs 350
+- Veg Biryani - Rs 280
+- Garlic Naan - Rs 60
+- Sweet/Salted Lassi - Rs 80
+- Gulab Jamun - Rs 120
+- Chole Bhature - Rs 180
+- Tandoori Chicken - Rs 380
+
+DELIVERY: Available via Zomato & Swiggy, 30-45 min delivery time
+TABLE BOOKING: Call +91 98765 43210 or book online
+SPECIAL: Chef Special — Raan-e-Awadh Rs 850 (Pre-order required)
+OFFERS: 10% off on orders above Rs 1000, Free dessert on birthday`;
+
+const history = [];
+
+function addMsg(role, text, isHTML=false) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role==='bot' ? '🍛' : '👤';
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+  if(isHTML) bubble.innerHTML = text;
+  else bubble.textContent = text;
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing';
+  div.innerHTML = `<div class="avatar bot">🍛</div><div class="bubble bot"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if(t) t.remove();
+}
+
+async function sendMsg() {
+  const text = input.value.trim();
+  if(!text || sendBtn.disabled) return;
+  input.value = '';
+  sendBtn.disabled = true;
+  addMsg('user', text);
+  history.push({role:'user', content:text});
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:500,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, thoda problem aa gaya. Dobara try karo!';
+    removeTyping();
+    addMsg('bot', reply);
+    history.push({role:'assistant', content:reply});
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', '⚠️ Network error. Please retry!');
+  }
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+function quickSend(text) {
+  input.value = text;
+  sendMsg();
+}
+
+// Welcome message
+setTimeout(()=>{
+  addMsg('bot', `Welcome to SpiceBite Restaurant! 🍛🙏\n\nI'm your AI assistant. Ask me anything:\n• 🍽️ Menu & prices\n• 📅 Table booking\n• 🛵 Home delivery\n• ⏰ Timings & location\n\nYou can also chat in Hindi! How can I help you?`);
+}, 500);
+
+    })();
+  </script>
+</div>
+
+
+<div class="demo-overlay" id="demo-business">
+  <div class="demo-topbar" style="position:relative;z-index:99999;">
+    <div class="demo-topbar-title">🌐 Business Portfolio — Live Demo</div>
+    <button class="demo-close-btn" onclick="closeDemo()">✕</button>
+  </div>
+  <style>
+    /* Force business nav below our sticky topbar */
+    #demo-business nav { position:relative !important; z-index:1 !important; }
+    #demo-business .hero { padding-top:20px !important; min-height:auto !important; }
+  </style>
+  <style>
+    
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#fff;font-family:'Inter',sans-serif;color:#111;overflow-x:hidden;}
+
+/* NAV */
+nav{
+  position:relative;top:0;left:0;right:0;z-index:100;
+  padding:14px 5vw;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid #eee;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-size:18px;font-weight:800;color:#111;}
+.logo span{color:#6366f1;}
+nav ul{list-style:none;display:flex;gap:28px;}
+nav ul a{color:#666;text-decoration:none;font-size:13px;font-weight:500;transition:color 0.2s;}
+nav ul a:hover{color:#6366f1;}
+.cta-btn{
+  background:#6366f1;color:#fff;
+  padding:8px 18px;border-radius:8px;
+  font-size:13px;font-weight:600;text-decoration:none;
+  transition:background 0.2s;
+}
+.cta-btn:hover{background:#4f46e5;}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  background:linear-gradient(135deg,#f8f7ff 0%,#eff6ff 50%,#f0fdf4 100%);
+  display:flex;align-items:center;
+  padding:100px 5vw 60px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,0.08),transparent 70%);
+  top:-100px;right:-100px;
+}
+.hero-content{max-width:580px;position:relative;z-index:1;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#ede9fe;color:#6366f1;
+  padding:5px 12px;border-radius:100px;font-size:12px;font-weight:600;
+  margin-bottom:20px;
+}
+h1{font-size:clamp(28px,5vw,58px);font-weight:800;line-height:1.1;margin-bottom:16px;color:#0f0f0f;}
+h1 span{color:#6366f1;}
+.hero p{color:#666;font-size:clamp(14px,1.5vw,17px);line-height:1.7;margin-bottom:28px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-p{background:#6366f1;color:#fff;padding:13px 26px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;transition:all 0.2s;}
+.btn-p:hover{background:#4f46e5;transform:translateY(-1px);}
+.btn-s{border:2px solid #e5e7eb;color:#374151;padding:13px 26px;border-radius:10px;text-decoration:none;font-weight:500;font-size:14px;transition:all 0.2s;}
+.btn-s:hover{border-color:#6366f1;color:#6366f1;}
+
+.hero-stats{display:flex;gap:32px;margin-top:40px;flex-wrap:wrap;}
+.hs{text-align:center;}
+.hs-n{font-size:28px;font-weight:800;color:#6366f1;}
+.hs-l{font-size:12px;color:#999;margin-top:2px;}
+
+/* CLIENTS */
+.clients{background:#fafafa;padding:40px 5vw;border-top:1px solid #eee;border-bottom:1px solid #eee;text-align:center;}
+.clients p{font-size:12px;color:#bbb;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.client-logos{display:flex;gap:32px;justify-content:center;align-items:center;flex-wrap:wrap;}
+.cl{font-size:14px;font-weight:700;color:#ccc;letter-spacing:1px;}
+
+/* SERVICES */
+.services{padding:80px 5vw;background:#fff;}
+.services-inner{max-width:1100px;margin:0 auto;}
+.sec-tag{font-size:11px;font-weight:700;letter-spacing:3px;color:#6366f1;text-transform:uppercase;margin-bottom:10px;}
+.sec-h{font-size:clamp(24px,3.5vw,40px);font-weight:800;margin-bottom:10px;}
+.sec-p{color:#666;font-size:15px;line-height:1.7;max-width:480px;}
+.s-line{width:44px;height:3px;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:2px;margin:14px 0;}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:40px;}
+.s-card{
+  padding:24px;border-radius:14px;border:1px solid #f0f0f0;
+  transition:all 0.3s;cursor:default;
+}
+.s-card:hover{border-color:#c7d2fe;box-shadow:0 12px 40px rgba(99,102,241,0.08);transform:translateY(-4px);}
+.s-icon{font-size:28px;margin-bottom:14px;}
+.s-title{font-size:15px;font-weight:700;margin-bottom:8px;}
+.s-desc{font-size:13px;color:#888;line-height:1.6;}
+
+/* ABOUT */
+.about{background:#f8f7ff;padding:80px 5vw;}
+.about-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+@media(max-width:640px){.about-inner{grid-template-columns:1fr;}}
+.about-img{
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  border-radius:20px;height:300px;
+  display:flex;align-items:center;justify-content:center;font-size:80px;
+}
+.about-text h2{font-size:clamp(22px,3vw,36px);font-weight:800;margin-bottom:14px;}
+.about-text p{color:#666;font-size:14px;line-height:1.8;margin-bottom:16px;}
+.check-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.check-list li{display:flex;gap:8px;font-size:13px;color:#444;align-items:flex-start;}
+.check-list li::before{content:'✓';color:#6366f1;font-weight:700;flex-shrink:0;}
+
+/* TESTIMONIALS */
+.testimonials{padding:80px 5vw;background:#fff;}
+.testimonials-inner{max-width:1100px;margin:0 auto;}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:40px;}
+.t-card{
+  background:#fafafa;border:1px solid #eee;border-radius:14px;padding:24px;
+  transition:box-shadow 0.2s;
+}
+.t-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.06);}
+.t-stars{color:#f59e0b;font-size:14px;margin-bottom:10px;}
+.t-text{font-size:13px;color:#555;line-height:1.7;margin-bottom:14px;}
+.t-author{display:flex;align-items:center;gap:10px;}
+.t-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.t-name{font-size:13px;font-weight:600;}
+.t-role{font-size:11px;color:#999;}
+
+/* CONTACT */
+.contact{background:linear-gradient(135deg,#1e1b4b,#312e81);padding:80px 5vw;text-align:center;color:#fff;}
+.contact h2{font-size:clamp(24px,4vw,44px);font-weight:800;margin-bottom:12px;}
+.contact p{color:rgba(255,255,255,0.6);font-size:15px;margin-bottom:32px;}
+.contact-box{
+  max-width:500px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+@media(max-width:500px){.contact-box{grid-template-columns:1fr;}}
+.c-link{
+  display:flex;align-items:center;gap:8px;justify-content:center;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;
+  font-size:13px;font-weight:500;transition:all 0.2s;
+}
+.c-link:hover{background:rgba(255,255,255,0.16);transform:translateY(-2px);}
+
+/* FOOTER */
+footer{
+  background:#0f0f0f;color:rgba(255,255,255,0.4);
+  padding:20px 5vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+footer .logo{color:#fff;font-size:15px;}
+footer p{font-size:12px;}
+
+@media(max-width:640px){
+  nav ul{display:none;}
+  .hero-stats{gap:20px;}
+  .s-grid,.t-grid{grid-template-columns:1fr;}
+  footer{flex-direction:column;text-align:center;}
+}
+
+  </style>
+  <div class="demo-content">
+    
+
+<nav>
+  <div class="logo">Nova<span>AI</span>Tech</div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="cta-btn">Get Quote</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🚀 AI & Web Solutions by Deepanshu</div>
+    <h1>We Build <span>AI & Web Solutions</span> That Grow Your Business</h1>
+    <p>From intelligent AI chatbots to stunning websites — NovaAITech helps Indian businesses go digital and scale faster. Hindi & English support.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-p">Get Free Consultation</a>
+      <a href="#services" class="btn-s">Our Services →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-n">200+</div><div class="hs-l">Happy Clients</div></div>
+      <div class="hs"><div class="hs-n">500+</div><div class="hs-l">Projects Done</div></div>
+      <div class="hs"><div class="hs-n">5★</div><div class="hs-l">Average Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<div class="clients">
+  <p>Trusted by businesses across India</p>
+  <div class="client-logos">
+    <div class="cl">STARTUP CO</div>
+    <div class="cl">RETAIL PRO</div>
+    <div class="cl">MEDCARE</div>
+    <div class="cl">EDUTECH</div>
+    <div class="cl">FOODCHAIN</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services" class="services">
+  <div class="services-inner">
+    <div class="sec-tag">What We Do</div>
+    <div class="sec-h">Our Services</div>
+    <div class="s-line"></div>
+    <p class="sec-p">Complete digital solutions for modern businesses.</p>
+    <div class="s-grid">
+      <div class="s-card"><div class="s-icon">🌐</div><div class="s-title">Website Design</div><div class="s-desc">Modern, fast, mobile-first websites that convert visitors into customers.</div></div>
+      <div class="s-card"><div class="s-icon">🤖</div><div class="s-title">AI Chatbots</div><div class="s-desc">24/7 intelligent chatbots for customer support, sales, and automation.</div></div>
+      <div class="s-card"><div class="s-icon">📱</div><div class="s-title">Mobile Apps</div><div class="s-desc">iOS & Android apps that your customers will love to use every day.</div></div>
+      <div class="s-card"><div class="s-icon">📊</div><div class="s-title">Digital Marketing</div><div class="s-desc">SEO, social media, and paid ads to grow your online presence fast.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+  <div class="about-inner">
+    <div class="about-img">💻</div>
+    <div class="about-text">
+      <div style="font-size:11px;color:#6366f1;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">About Us</div>
+      <h2>NovaAITech — Building AI & Web Since 2024</h2>
+      <p>NovaAITech is founded by Deepanshu — a passionate AI & web developer dedicated to helping Indian businesses thrive in the digital world with affordable, powerful solutions.</p>
+      <p>We understand Indian business needs — from local shops to growing startups. Hindi & English mein baat karo!</p>
+      <ul class="check-list">
+        <li>Affordable pricing for Indian market</li>
+        <li>Hindi & English support</li>
+        <li>Fast delivery — most projects in 7 days</li>
+        <li>1 month free support included</li>
+        <li>100% satisfaction guarantee</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div class="sec-tag">Reviews</div>
+    <div class="sec-h">What Clients Say</div>
+    <div class="s-line"></div>
+    <div class="t-grid">
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-text">"Bahut achha kaam kiya! Meri restaurant ki website aur chatbot dono perfect bane. Ab customers khud online order karte hain!"</div>
+        <div class="t-author"><div class="t-avatar">👨</div><div><div class="t-name">Rajesh Kumar</div><div class="t-role">SpiceBite Restaurant, Delhi</div></div></div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-text">"Professional team, fast delivery. My business website increased my leads by 3x in just 2 months. Highly recommended!"</div>
+        <div class="t-author"><div class="t-avatar">👩</div><div><div class="t-name">Priya Sharma</div><div class="t-role">Fashion Boutique, Mumbai</div></div></div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <div class="t-text">"AI chatbot ne humara customer support bilkul automate kar diya. Ab 24/7 responses milte hain bina extra staff ke!"</div>
+        <div class="t-author"><div class="t-avatar">👨</div><div><div class="t-name">Amit Verma</div><div class="t-role">HealthCare Clinic, Bangalore</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <h2>Ready to Work with NovaAITech? 🚀</h2>
+  <p>First consultation is FREE — Tell us your idea! Deepanshu will personally get back to you.</p>
+
+  <div style="margin-bottom:20px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 20px;max-width:500px;margin:0 auto 24px;font-size:13px;">
+    <div style="font-weight:700;margin-bottom:8px;color:#a5b4fc;">📅 Meeting Availability</div>
+    <div style="color:rgba(255,255,255,0.6);line-height:1.8;">
+      ❌ <strong style="color:#ef4444">Monday & Friday</strong> — 7:00 AM to 3:00 PM (Not Available)<br>
+      ✅ <strong style="color:#22c55e">All Other Days & Times</strong> — Available for meetings & calls<br>
+      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:4px;display:block;">⚡ WhatsApp us anytime — reply within 1 hour!</span>
+    </div>
+  </div>
+
+  <div class="contact-box">
+    <a href="https://wa.me/918595668649" class="c-link" target="_blank" rel="noopener">📱 WhatsApp</a>
+    <a href="mailto:deepanshu2762008@gmail.com" class="c-link" target="_blank" rel="noopener">✉️ Email</a>
+    <a href="tel:+918595668649" class="c-link" target="_blank" rel="noopener">📞 Call Us</a>
+    <a href="https://wa.me/918595668649?text=Hi%20Deepanshu!%20I%20want%20to%20book%20a%20meeting%20(Mon%2FFri%207AM-3PM)" class="c-link" target="_blank" rel="noopener">📅 Book Meeting</a>
+  </div>
+
+  <div style="margin-top:20px;color:rgba(255,255,255,0.3);font-size:12px;">
+    📞 +91 85956 68649 &nbsp;|&nbsp; ✉️ deepanshu2762008@gmail.com
+  </div>
+</section>
+
+<footer>
+  <div class="logo">Nova<span style="color:#6366f1">AI</span>Tech</div>
+  <p>© 2025 NovaAITech by Deepanshu. All rights reserved.</p>
+  <p style="color:#6366f1">Made with ❤️ in India</p>
+</footer>
+
+<!-- Hinglish Chat Button -->
+<div id="chat-bubble" style="position:fixed;bottom:24px;right:24px;z-index:9999;">
+  <div id="chat-tooltip" style="position:absolute;bottom:70px;right:0;background:#1e1e3a;border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:12px 16px;width:220px;font-size:12px;color:rgba(255,255,255,0.8);line-height:1.6;display:none;box-shadow:0 8px 30px rgba(0,0,0,0.4);">
+    👋 <strong>Namaste!</strong> Kuch bhi poochho — Hindi ya English mein!<br>
+    <span style="color:#818cf8;font-size:11px;">Deepanshu personally replies!</span>
+  </div>
+  <a href="https://wa.me/918595668649?text=Hi%20Deepanshu!%20I%20found%20NovaAITech%20and%20want%20to%20know%20more!" 
+     target="_blank"
+     style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;text-decoration:none;padding:12px 18px;border-radius:50px;font-size:13px;font-weight:700;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:all 0.2s;"
+     onmouseover="document.getElementById('chat-tooltip').style.display='block'"
+     onmouseleave="document.getElementById('chat-tooltip').style.display='none'">
+    💬 Baat Karo (Hindi/English)
+  </a>
+</div>
+
+
+  </div>
+</div>
+
+
+<div class="demo-overlay" id="demo-leadgen">
+  <div class="demo-topbar">
+    <div class="demo-topbar-title">⚡ AI Lead Gen Tool — Live Demo</div>
+    <button class="demo-close-btn" onclick="closeDemo()">✕</button>
+  </div>
+  <style>
+    
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#060612;font-family:'Inter',sans-serif;color:#fff;min-height:100vh;}
+
+nav{
+  padding:14px 24px;background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(20px);border-bottom:1px solid rgba(99,102,241,0.15);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;
+  background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-badge{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);
+  color:#22c55e;font-size:11px;padding:4px 10px;border-radius:100px;}
+
+.hero{text-align:center;padding:50px 20px 30px;}
+.hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(22px,4vw,42px);font-weight:900;margin-bottom:10px;}
+.hero h1 span{background:linear-gradient(135deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:rgba(255,255,255,0.45);font-size:14px;max-width:500px;margin:0 auto;}
+
+.main{max-width:900px;margin:0 auto;padding:20px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:640px){.main{grid-template-columns:1fr;}}
+
+/* Form panel */
+.panel{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(99,102,241,0.15);
+  border-radius:16px;padding:24px;
+}
+.panel-title{font-size:14px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.panel-title span{font-size:18px;}
+
+label{display:block;font-size:11px;color:rgba(255,255,255,0.4);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+input,select,textarea{
+  width:100%;background:#111;border:1px solid #222;border-radius:9px;
+  padding:10px 14px;color:#fff;font-size:13px;outline:none;
+  font-family:'Inter',sans-serif;margin-bottom:14px;transition:border-color 0.2s;
+}
+input:focus,select:focus,textarea:focus{border-color:#6366f1;}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.2);}
+select option{background:#111;}
+textarea{resize:vertical;min-height:70px;}
+
+.analyze-btn{
+  width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  color:#fff;font-size:14px;font-weight:700;font-family:'Inter',sans-serif;
+  box-shadow:0 0 30px rgba(99,102,241,0.4);
+  transition:box-shadow 0.3s,transform 0.2s;
+}
+.analyze-btn:hover{box-shadow:0 0 50px rgba(99,102,241,0.6);transform:translateY(-1px);}
+.analyze-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* Result panel */
+.result-panel{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(99,102,241,0.15);
+  border-radius:16px;padding:24px;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+.score-ring{
+  text-align:center;padding:20px 0;
+}
+.score-circle{
+  width:110px;height:110px;border-radius:50%;margin:0 auto 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:3px solid #333;position:relative;
+  background:conic-gradient(var(--c) var(--p), #1a1a2e var(--p));
+  --c:#6366f1;--p:0%;
+  transition:--p 1s ease;
+}
+.score-num{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;}
+.score-label{font-size:10px;color:rgba(255,255,255,0.4);}
+.score-inner{
+  position:absolute;inset:6px;border-radius:50%;
+  background:#0a0a1a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+
+.grade-badge{
+  display:inline-block;padding:4px 14px;border-radius:100px;
+  font-size:12px;font-weight:700;letter-spacing:1px;
+}
+.grade-hot{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3);}
+.grade-warm{background:rgba(234,179,8,0.15);color:#eab308;border:1px solid rgba(234,179,8,0.3);}
+.grade-cold{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);}
+
+.analysis-box{
+  background:#0d0d1e;border:1px solid #1a1a30;border-radius:12px;padding:16px;
+  font-size:13px;line-height:1.7;color:rgba(255,255,255,0.7);
+  flex:1;min-height:120px;
+}
+.analysis-box.loading{display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.3);}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.metric{
+  background:#0d0d1e;border:1px solid #1a1a30;border-radius:10px;padding:12px;text-align:center;
+}
+.metric-val{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:#818cf8;}
+.metric-label{font-size:10px;color:rgba(255,255,255,0.35);margin-top:3px;}
+
+.action-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.atag{font-size:11px;padding:4px 10px;border-radius:100px;}
+.atag.green{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2);}
+.atag.yellow{background:rgba(234,179,8,0.1);color:#eab308;border:1px solid rgba(234,179,8,0.2);}
+.atag.blue{background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.2);}
+
+.roadmap-box{
+  background:#0d1a0d;border:1px solid rgba(34,197,94,0.2);border-radius:12px;padding:16px;
+  font-size:13px;line-height:1.7;color:rgba(255,255,255,0.7);
+}
+.nova-box{
+  background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(34,211,238,0.05));
+  border:1px solid rgba(99,102,241,0.25);border-radius:12px;padding:16px;
+  font-size:13px;line-height:1.7;color:rgba(255,255,255,0.8);
+  position:relative;
+}
+.nova-box::before{
+  content:'NovaAITech';position:absolute;top:-10px;left:14px;
+  background:linear-gradient(90deg,#6366f1,#22d3ee);
+  font-size:9px;font-weight:800;letter-spacing:1px;
+  padding:2px 10px;border-radius:100px;color:#fff;
+}
+.nova-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  color:#fff;text-decoration:none;padding:8px 16px;
+  border-radius:8px;font-size:12px;font-weight:600;
+  margin-top:10px;transition:opacity 0.2s;
+}
+.nova-cta:hover{opacity:0.85;}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;text-align:center;color:rgba(255,255,255,0.2);gap:10px;min-height:300px;
+}
+.empty-state span{font-size:40px;}
+
+/* Stats bar */
+.stats-bar{
+  max-width:900px;margin:0 auto 20px;padding:0 20px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.stat-c{
+  background:rgba(255,255,255,0.02);border:1px solid rgba(99,102,241,0.12);
+  border-radius:12px;padding:14px;text-align:center;
+}
+.stat-cv{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;
+  background:linear-gradient(135deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-cl{color:rgba(255,255,255,0.3);font-size:11px;margin-top:2px;}
+
+  </style>
+  <div class="demo-content">
+    
+
+<nav>
+  <div class="logo">LeadAI</div>
+  <div class="nav-badge">🟢 AI Powered</div>
+</nav>
+
+<div class="hero">
+  <h1>Smart <span>Lead Qualifier</span></h1>
+  <p>AI se lead analyze karo — instant score, priority aur next action pao!</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-c"><div class="stat-cv" id="total-leads">0</div><div class="stat-cl">Leads Analyzed</div></div>
+  <div class="stat-c"><div class="stat-cv" id="hot-leads">0</div><div class="stat-cl">Hot Leads</div></div>
+  <div class="stat-c"><div class="stat-cv" id="avg-score">-</div><div class="stat-cl">Avg Score</div></div>
+</div>
+
+<div class="main">
+  <!-- INPUT -->
+  <div class="panel">
+    <div class="panel-title"><span>📋</span> Lead Information</div>
+
+    <label>Name</label>
+    <input id="l-name" placeholder="Rahul Sharma" />
+
+    <label>Company</label>
+    <input id="l-company" placeholder="ABC Pvt Ltd" />
+
+    <label>Budget</label>
+    <select id="l-budget">
+      <option value="">Select budget...</option>
+      <option value="under5k">Under ₹5,000</option>
+      <option value="5k-15k">₹5,000 - ₹15,000</option>
+      <option value="15k-50k">₹15,000 - ₹50,000</option>
+      <option value="50k+">₹50,000+</option>
+    </select>
+
+    <label>Timeline</label>
+    <select id="l-timeline">
+      <option value="">Select timeline...</option>
+      <option value="asap">ASAP (This week)</option>
+      <option value="month">This month</option>
+      <option value="quarter">This quarter</option>
+      <option value="exploring">Just exploring</option>
+    </select>
+
+    <label>Service Needed</label>
+    <select id="l-service">
+      <option value="">Select service...</option>
+      <option value="chatbot">AI Chatbot</option>
+      <option value="website">Website</option>
+      <option value="both">Both AI + Web</option>
+      <option value="automation">Automation</option>
+    </select>
+
+    <label>Lead Notes</label>
+    <textarea id="l-notes" placeholder="Client ne kya kaha, source, special requirements..."></textarea>
+
+    <button class="analyze-btn" id="analyze-btn" onclick="analyzeLead()">
+      ⚡ Analyze Lead with AI
+    </button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-panel" id="result-panel">
+    <div class="empty-state" id="empty-state">
+      <span>🎯</span>
+      <div>Lead details bharke<br>AI analysis karo!</div>
+    </div>
+
+    <div id="result-content" style="display:none;flex-direction:column;gap:14px;">
+      <div class="score-ring">
+        <div class="score-circle" id="score-circle">
+          <div class="score-inner">
+            <div class="score-num" id="score-num">0</div>
+            <div class="score-label">SCORE</div>
+          </div>
+        </div>
+        <div id="grade-badge" class="grade-badge grade-warm">Analyzing...</div>
+      </div>
+
+      <div>
+        <label style="margin-bottom:8px">AI Analysis</label>
+        <div class="analysis-box" id="analysis-text">Analyzing...</div>
+      </div>
+
+      <div class="metrics" id="metrics-grid"></div>
+
+      <div>
+        <label style="margin-bottom:8px">Recommended Actions</label>
+        <div class="action-tags" id="action-tags"></div>
+      </div>
+
+      <div>
+        <label style="margin-bottom:8px">📋 Deal Closing Roadmap</label>
+        <div class="roadmap-box" id="roadmap-text">Loading...</div>
+      </div>
+
+      <div>
+        <label style="margin-bottom:8px">⭐ Why NovaAITech?</label>
+        <div class="nova-box" id="nova-pitch">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let totalLeads=0, hotLeads=0, totalScore=0;
+
+async function analyzeLead() {
+  const name = document.getElementById('l-name').value.trim();
+  const company = document.getElementById('l-company').value.trim();
+  const budget = document.getElementById('l-budget').value;
+  const timeline = document.getElementById('l-timeline').value;
+  const service = document.getElementById('l-service').value;
+  const notes = document.getElementById('l-notes').value.trim();
+
+  if(!name||!budget||!timeline||!service){
+    alert('Name, Budget, Timeline aur Service fill karo!');
+    return;
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled=true; btn.textContent='🔄 Analyzing...';
+  document.getElementById('empty-state').style.display='none';
+  const rc = document.getElementById('result-content');
+  rc.style.display='flex';
+  document.getElementById('analysis-text').textContent='AI analyze kar raha hai...';
+  document.getElementById('analysis-text').classList.add('loading');
+
+  const prompt = `Analyze this sales lead and give a JSON response:
+
+Lead Info:
+- Name: ${name}
+- Company: ${company||'Not provided'}
+- Budget: ${budget}
+- Timeline: ${timeline}
+- Service: ${service}
+- Notes: ${notes||'None'}
+
+Return ONLY this JSON (no markdown, no extra text):
+{
+  "score": <0-100 number>,
+  "grade": "<HOT|WARM|COLD>",
+  "analysis": "<2-3 sentences in English about this lead potential>",
+  "priority": "<HIGH|MEDIUM|LOW>",
+  "close_probability": "<percentage like 75%>",
+  "estimated_value": "<rupee amount like rupees 8000>",
+  "actions": ["<specific next action 1>","<specific next action 2>","<specific next action 3>"],
+  "roadmap": "<Step by step guide in English on how to close and complete this project. Include: 1) How to approach the client 2) Discovery call tips 3) How to send proposal 4) Project execution steps 5) Delivery and payment. Practical and specific to this service and budget. 5-6 sentences total.>",
+  "nova_pitch": "<2 sentence pitch in English explaining why NovaAITech by Deepanshu is perfect for this client need. Mention their specific service requirement and how NovaAITech delivers it affordably and fast.>"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:500,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    let text = data.content?.[0]?.text||'{}';
+    text = text.replace(/```json|```/g,'').trim();
+    const result = JSON.parse(text);
+    showResult(result);
+
+    totalLeads++;
+    totalScore += result.score;
+    if(result.grade==='HOT') hotLeads++;
+    document.getElementById('total-leads').textContent=totalLeads;
+    document.getElementById('hot-leads').textContent=hotLeads;
+    document.getElementById('avg-score').textContent=Math.round(totalScore/totalLeads);
+  } catch(e) {
+    document.getElementById('analysis-text').textContent='Error analyzing. Try again!';
+  }
+
+  btn.disabled=false; btn.textContent='⚡ Analyze Lead with AI';
+}
+
+function showResult(r) {
+  // Score
+  const score = r.score||50;
+  const scoreEl = document.getElementById('score-num');
+  let count=0;
+  const interval = setInterval(()=>{
+    count += 2;
+    scoreEl.textContent = Math.min(count,score);
+    if(count>=score) clearInterval(interval);
+  },20);
+
+  // Score circle color
+  const circle = document.getElementById('score-circle');
+  const color = score>=70?'#22c55e':score>=40?'#eab308':'#ef4444';
+  circle.style.background=`conic-gradient(${color} ${score}%, #1a1a2e ${score}%)`;
+
+  // Grade
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = r.grade==='HOT'?'🔥 HOT LEAD':r.grade==='WARM'?'⚡ WARM LEAD':'❄️ COLD LEAD';
+  badge.className='grade-badge '+(r.grade==='HOT'?'grade-hot':r.grade==='WARM'?'grade-warm':'grade-cold');
+
+  // Analysis
+  const analysis = document.getElementById('analysis-text');
+  analysis.classList.remove('loading');
+  analysis.textContent=r.analysis||'Analysis not available.';
+
+  // Metrics
+  document.getElementById('metrics-grid').innerHTML=`
+    <div class="metric"><div class="metric-val">${r.close_probability||'?'}</div><div class="metric-label">Close Probability</div></div>
+    <div class="metric"><div class="metric-val">${r.priority||'?'}</div><div class="metric-label">Priority</div></div>
+    <div class="metric"><div class="metric-val">${r.estimated_value||'?'}</div><div class="metric-label">Est. Value</div></div>
+    <div class="metric"><div class="metric-val">${r.grade||'?'}</div><div class="metric-label">Lead Grade</div></div>
+  `;
+
+  // Actions
+  const colors=['green','blue','yellow'];
+  document.getElementById('action-tags').innerHTML=(r.actions||[]).map((a,i)=>`<span class="atag ${colors[i%3]}">→ ${a}</span>`).join('');
+
+  // Roadmap
+  const roadmap = document.getElementById('roadmap-text');
+  roadmap.textContent = r.roadmap || 'Roadmap not available.';
+
+  // Nova pitch
+  const nova = document.getElementById('nova-pitch');
+  nova.innerHTML = `${r.nova_pitch || 'NovaAITech is the perfect partner for this project.'}<br><a href="https://wa.me/918595668649" class="nova-cta">📱 Contact Deepanshu on WhatsApp →</a>`;
+}
+</script>
+<!-- Hinglish Chat Button -->
+<div style="position:fixed;bottom:24px;right:24px;z-index:9999;">
+  <a href="https://wa.me/918595668649?text=Hi%20Deepanshu!%20I%20want%20an%20AI%20Lead%20Gen%20tool%20like%20this%20for%20my%20business!"
+     target="_blank"
+     style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;text-decoration:none;padding:11px 18px;border-radius:50px;font-size:12px;font-weight:700;box-shadow:0 4px 20px rgba(37,211,102,0.4);">
+    💬 Baat Karo — Hindi / English
+  </a>
+</div>
+
+  </div>
+  <script>
+    (function() {
+      
+let totalLeads=0, hotLeads=0, totalScore=0;
+
+async function analyzeLead() {
+  const name = document.getElementById('l-name').value.trim();
+  const company = document.getElementById('l-company').value.trim();
+  const budget = document.getElementById('l-budget').value;
+  const timeline = document.getElementById('l-timeline').value;
+  const service = document.getElementById('l-service').value;
+  const notes = document.getElementById('l-notes').value.trim();
+
+  if(!name||!budget||!timeline||!service){
+    alert('Name, Budget, Timeline aur Service fill karo!');
+    return;
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled=true; btn.textContent='🔄 Analyzing...';
+  document.getElementById('empty-state').style.display='none';
+  const rc = document.getElementById('result-content');
+  rc.style.display='flex';
+  document.getElementById('analysis-text').textContent='AI analyze kar raha hai...';
+  document.getElementById('analysis-text').classList.add('loading');
+
+  const prompt = `Analyze this sales lead and give a JSON response:
+
+Lead Info:
+- Name: ${name}
+- Company: ${company||'Not provided'}
+- Budget: ${budget}
+- Timeline: ${timeline}
+- Service: ${service}
+- Notes: ${notes||'None'}
+
+Return ONLY this JSON (no markdown, no extra text):
+{
+  "score": <0-100 number>,
+  "grade": "<HOT|WARM|COLD>",
+  "analysis": "<2-3 sentences in English about this lead potential>",
+  "priority": "<HIGH|MEDIUM|LOW>",
+  "close_probability": "<percentage like 75%>",
+  "estimated_value": "<rupee amount like rupees 8000>",
+  "actions": ["<specific next action 1>","<specific next action 2>","<specific next action 3>"],
+  "roadmap": "<Step by step guide in English on how to close and complete this project. Include: 1) How to approach the client 2) Discovery call tips 3) How to send proposal 4) Project execution steps 5) Delivery and payment. Practical and specific to this service and budget. 5-6 sentences total.>",
+  "nova_pitch": "<2 sentence pitch in English explaining why NovaAITech by Deepanshu is perfect for this client need. Mention their specific service requirement and how NovaAITech delivers it affordably and fast.>"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:500,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    let text = data.content?.[0]?.text||'{}';
+    text = text.replace(/```json|```/g,'').trim();
+    const result = JSON.parse(text);
+    showResult(result);
+
+    totalLeads++;
+    totalScore += result.score;
+    if(result.grade==='HOT') hotLeads++;
+    document.getElementById('total-leads').textContent=totalLeads;
+    document.getElementById('hot-leads').textContent=hotLeads;
+    document.getElementById('avg-score').textContent=Math.round(totalScore/totalLeads);
+  } catch(e) {
+    document.getElementById('analysis-text').textContent='Error analyzing. Try again!';
+  }
+
+  btn.disabled=false; btn.textContent='⚡ Analyze Lead with AI';
+}
+
+function showResult(r) {
+  // Score
+  const score = r.score||50;
+  const scoreEl = document.getElementById('score-num');
+  let count=0;
+  const interval = setInterval(()=>{
+    count += 2;
+    scoreEl.textContent = Math.min(count,score);
+    if(count>=score) clearInterval(interval);
+  },20);
+
+  // Score circle color
+  const circle = document.getElementById('score-circle');
+  const color = score>=70?'#22c55e':score>=40?'#eab308':'#ef4444';
+  circle.style.background=`conic-gradient(${color} ${score}%, #1a1a2e ${score}%)`;
+
+  // Grade
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = r.grade==='HOT'?'🔥 HOT LEAD':r.grade==='WARM'?'⚡ WARM LEAD':'❄️ COLD LEAD';
+  badge.className='grade-badge '+(r.grade==='HOT'?'grade-hot':r.grade==='WARM'?'grade-warm':'grade-cold');
+
+  // Analysis
+  const analysis = document.getElementById('analysis-text');
+  analysis.classList.remove('loading');
+  analysis.textContent=r.analysis||'Analysis not available.';
+
+  // Metrics
+  document.getElementById('metrics-grid').innerHTML=`
+    <div class="metric"><div class="metric-val">${r.close_probability||'?'}</div><div class="metric-label">Close Probability</div></div>
+    <div class="metric"><div class="metric-val">${r.priority||'?'}</div><div class="metric-label">Priority</div></div>
+    <div class="metric"><div class="metric-val">${r.estimated_value||'?'}</div><div class="metric-label">Est. Value</div></div>
+    <div class="metric"><div class="metric-val">${r.grade||'?'}</div><div class="metric-label">Lead Grade</div></div>
+  `;
+
+  // Actions
+  const colors=['green','blue','yellow'];
+  document.getElementById('action-tags').innerHTML=(r.actions||[]).map((a,i)=>`<span class="atag ${colors[i%3]}">→ ${a}</span>`).join('');
+
+  // Roadmap
+  const roadmap = document.getElementById('roadmap-text');
+  roadmap.textContent = r.roadmap || 'Roadmap not available.';
+
+  // Nova pitch
+  const nova = document.getElementById('nova-pitch');
+  nova.innerHTML = `${r.nova_pitch || 'NovaAITech is the perfect partner for this project.'}<br><a href="https://wa.me/918595668649" class="nova-cta">📱 Contact Deepanshu on WhatsApp →</a>`;
+}
+
+    })();
+  </script>
+</div>
+
+
+<script>
+function openDemo(key) {
+  var ids = { restaurant: 'demo-restaurant', business: 'demo-business', leadgen: 'demo-leadgen' };
+  var id = ids[key];
+  if (!id) return;
+  // Hide all first
+  document.querySelectorAll('.demo-overlay').forEach(function(el){ el.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if (el) {
+    el.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    // Scroll demo content to top
+    var content = el.querySelector('.demo-content');
+    if (content) content.scrollTop = 0;
+  }
+}
+function closeDemo() {
+  document.querySelectorAll('.demo-overlay').forEach(function(el){ el.classList.remove('active'); });
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDemo(); });
+</script>
+
+</body>
+</html>
